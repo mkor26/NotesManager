@@ -1,28 +1,34 @@
-const CACHE_NAME = 'notes-cache-v1';
+const CACHE_NAME = 'notes-cache-v2'; // Меняем версию, чтобы обновить кэш
 const ASSETS = [
   '/',
   '/index.html',
   '/app.js',
   '/manifest.json',
-  'https://unpkg.com/chota@latest'
+  'https://unpkg.com/chota@latest',
+  // Иконки
+  '/icons/favicon-16x16.png',
+  '/icons/favicon-32x32.png',
+  '/icons/favicon-48x48.png',
+  '/icons/favicon-64x64.png',
+  '/icons/favicon-128x128.png',
+  '/icons/favicon-256x256.png',
+  '/icons/favicon-512x512.png'
 ];
 
-// Установка: кэшируем статические ресурсы
 self.addEventListener('install', event => {
-  console.log('[SW] Установка');
+  console.log('[SW] Установка v2');
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => {
-        console.log('[SW] Кэшируем ресурсы');
+        console.log('[SW] Кэшируем ресурсы включая иконки');
         return cache.addAll(ASSETS);
       })
-      .then(() => self.skipWaiting()) // Активируем сразу
+      .then(() => self.skipWaiting())
   );
 });
 
-// Активация: удаляем старые кэши
 self.addEventListener('activate', event => {
-  console.log('[SW] Активация');
+  console.log('[SW] Активация v2');
   event.waitUntil(
     caches.keys().then(keys => {
       return Promise.all(
@@ -32,11 +38,10 @@ self.addEventListener('activate', event => {
             return caches.delete(key);
           })
       );
-    }).then(() => self.clients.claim()) // Перехватываем контроль над страницами
+    }).then(() => self.clients.claim())
   );
 });
 
-// Fetch: сначала ищем в кэше, потом в сети
 self.addEventListener('fetch', event => {
   event.respondWith(
     caches.match(event.request)
@@ -47,7 +52,6 @@ self.addEventListener('fetch', event => {
         }
         console.log('[SW] Из сети:', event.request.url);
         return fetch(event.request).then(fetchResponse => {
-          // Не кэшируем небезопасные запросы (например, с токенами)
           if (!fetchResponse || fetchResponse.status !== 200 || fetchResponse.type !== 'basic') {
             return fetchResponse;
           }
@@ -59,8 +63,6 @@ self.addEventListener('fetch', event => {
         });
       })
       .catch(() => {
-        // Можно вернуть fallback-страницу, но у нас всё в кэше
-        console.warn('[SW] Нет сети и нет кэша для:', event.request.url);
         return new Response('Вы офлайн, но эта страница не закэширована', {
           status: 503,
           statusText: 'Service Unavailable'

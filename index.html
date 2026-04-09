@@ -2,15 +2,58 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  
   <title>Офлайн Заметки</title>
+  
+  <!-- Web App Manifest -->
+  <link rel="manifest" href="/manifest.json">
+  
+  <!-- Android / Chrome -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#4caf50">
+  
+  <!-- iOS / Safari -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Заметки">
+  <link rel="apple-touch-icon" href="/icons/favicon-512x512.png">
+  
+  <!-- Windows -->
+  <meta name="msapplication-TileImage" content="/icons/favicon-256x256.png">
+  <meta name="msapplication-TileColor" content="#4caf50">
+  
+  <!-- Favicon для обычных вкладок -->
+  <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48x48.png">
+  
+  <!-- CSS -->
   <link rel="stylesheet" href="https://unpkg.com/chota@latest">
-  <link rel="manifest" href="manifest.json">
+  
+  <style>
+    /* Дополнительные стили для PWA */
+    body {
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    @media (display-mode: standalone) {
+      /* Стили для режима установленного приложения */
+      body {
+        background-color: #f5f5f5;
+      }
+    }
+  </style>
 </head>
 <body>
-  <div class="container" style="padding: 2rem;">
+  <div class="container">
     <h1>📝 Офлайн Заметки</h1>
-    <p style="color: #6c757d;">Работает даже без интернета</p>
+    <p style="color: #6c757d;">Работает даже без интернета • Можно установить на телефон</p>
     
     <form id="note-form" class="row">
       <input class="col-9" type="text" id="note-input" placeholder="Введите заметку..." required>
