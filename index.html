@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Офлайн Заметки</title>
+  <link rel="stylesheet" href="https://unpkg.com/chota@latest">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+  <div class="container" style="padding: 2rem;">
+    <h1>📝 Офлайн Заметки</h1>
+    <p style="color: #6c757d;">Работает даже без интернета</p>
+    
+    <form id="note-form" class="row">
+      <input class="col-9" type="text" id="note-input" placeholder="Введите заметку..." required>
+      <button class="col-3" type="submit">➕ Добавить</button>
+    </form>
+    
+    <ul id="notes-list" style="margin-top: 2rem; list-style: none; padding: 0;"></ul>
+  </div>
+  
+  <script src="app.js"></script>
+</body>
+</html>
