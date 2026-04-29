@@ -1,26 +1,8 @@
-// Упрощённый Service Worker только для push-уведомлений
-const CACHE_NAME = 'simple-cache-v1';
-
-// Минимальный набор файлов для кэша (только самое важное)
-const ASSETS = [
-  '/',
-  '/index.html',
-  '/app.js',
-  '/manifest.json'
-];
+const CACHE_NAME = 'notes-cache-v5';
 
 self.addEventListener('install', event => {
   console.log('[SW] Установка');
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => {
-        console.log('[SW] Кэшируем основные файлы');
-        return cache.addAll(ASSETS).catch(err => {
-          console.error('[SW] Ошибка кэширования:', err);
-        });
-      })
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener('activate', event => {
@@ -29,43 +11,72 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
-  // Просто берём из сети, не заморачиваемся с кэшем
   event.respondWith(fetch(event.request));
 });
 
-// ========== ГЛАВНОЕ: ОБРАБОТЧИК PUSH ==========
+// ========== ОБРАБОТЧИК PUSH-УВЕДОМЛЕНИЙ ==========
 self.addEventListener('push', (event) => {
-  console.log('[SW] Получено push-уведомление!', event);
+  console.log('[SW] Получен push:', event);
   
-  let title = '📝 Новая заметка';
-  let body = 'Кто-то добавил новую заметку';
-  
+  let data = { title: '📝 Уведомление', body: '', reminderId: null };
   if (event.data) {
     try {
-      const data = event.data.json();
-      title = data.title || title;
-      body = data.body || body;
+      data = event.data.json();
     } catch (e) {
-      body = event.data.text();
+      data.body = event.data.text();
     }
   }
   
   const options = {
-    body: body,
+    body: data.body,
     icon: '/icons/smooth_heart_128.png',
     badge: '/icons/smooth_heart_48.png',
-    vibrate: [200, 100, 200]
+    vibrate: [200, 100, 200],
+    data: { reminderId: data.reminderId },
+    requireInteraction: true
   };
   
+  // Если есть reminderId — добавляем кнопку "Отложить"
+  if (data.reminderId) {
+    options.actions = [
+      { action: 'snooze', title: '⏰ Отложить на 5 минут' }
+    ];
+  }
+  
   event.waitUntil(
-    self.registration.showNotification(title, options)
+    self.registration.showNotification(data.title, options)
   );
 });
 
+// ========== ОБРАБОТЧИК КЛИКА ПО УВЕДОМЛЕНИЮ ==========
 self.addEventListener('notificationclick', (event) => {
-  console.log('[SW] Клик по уведомлению');
+  console.log('[SW] Клик по уведомлению, action:', event.action);
   event.notification.close();
-  event.waitUntil(
-    clients.openWindow('/')
-  );
+  
+  if (event.action === 'snooze') {
+    const reminderId = event.notification.data.reminderId;
+    console.log('[SW] Откладываем напоминание', reminderId);
+    
+    event.waitUntil(
+      fetch(`http://localhost:3001/snooze?reminderId=${reminderId}`, {
+        method: 'POST'
+      })
+      .then(response => {
+        if (response.ok) {
+          console.log('[SW] Отложено успешно');
+          return self.registration.showNotification('⏰ Отложено', {
+            body: 'Напоминание перенесено на 5 минут',
+            icon: '/icons/smooth_heart_128.png'
+          });
+        } else {
+          console.log('[SW] Ошибка откладывания');
+        }
+      })
+      .catch(err => console.error('[SW] Snooze error:', err))
+    );
+  } else {
+    event.waitUntil(
+      clients.openWindow('/')
+    );
+  }
 });
